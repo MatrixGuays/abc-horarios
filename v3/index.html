@@ -889,7 +889,8 @@
       h: document.getElementById('casa').value.trim().slice(0, 120) });
     // Telegram deja mandar hasta 4096 bytes con sendData
     if (new TextEncoder().encode(datos).length > 4096) { avisar('Son demasiados horarios para mandar de una vez.'); return; }
-    if (tg && tg.initData !== undefined && tg.sendData) tg.sendData(datos);   // cierra la mini app
+    // ¿Estamos adentro de Telegram? En un navegador común, initData existe igual (vacío): por eso se mira platform.
+    if (tg && tg.platform && tg.platform !== 'unknown' && tg.sendData) tg.sendData(datos);   // cierra la mini app
     else alert('Abrí esta página desde el botón 🗓️ Mis horarios del bot.\n\n' + datos);
   }
 
