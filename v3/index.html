@@ -607,15 +607,20 @@
   }
   // Dirección de la escuela de destino de un tramo (para mostrarla y linkearla a Google Maps)
   function escDestino(l) {
-    if (!l || !l.a || l.a.casa) return null;
+    if (!l || !l.a || l.a.casa || l.a.v === 9) return null;
     const s = escuelas[l.a.v - 1];
-    const p = s && s.c ? VJ.esc[s.c] : null;
-    return p ? { dir: p.dir || '', la: p.la, lo: p.lo } : null;
+    if (!s) return null;
+    const p = s.c ? VJ.esc[s.c] : null;
+    return { nombre: String(s.n || ''), dir: (p && p.dir) || '' };
   }
+  // 📍 con el nombre completo de la escuela (y la dirección abajo). Abre Google Maps buscando por TEXTO, como el
+  // 🗺️ Mapa de las ofertas: así el pin cae en la escuela misma y no en un punto aproximado de la calle (29/11).
   function lineaDireccion(de) {
-    if (!de) return '';
-    const url = 'https://www.google.com/maps/search/?api=1&query=' + de.la + ',' + de.lo;
-    return `<div class="paso"><span class="ic">📍</span><a data-url="${url}" class="dir">${de.dir ? esc(de.dir) : 'Cómo llegar a la escuela'}</a></div>`;
+    if (!de || !de.nombre) return '';
+    const q = [de.nombre.replace(' · ', ', '), de.dir, 'Buenos Aires, Argentina'].filter(Boolean).join(', ');
+    const url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+    return `<div class="paso"><span class="ic">📍</span><span><a data-url="${url}" class="dir">${esc(de.nombre)}</a>` +
+      (de.dir ? `<br><span class="h">${esc(de.dir)}</span>` : '') + '</span></div>';
   }
   function htmlOpcionG(o, destino, insignias, destEsc) {
     let h = `<div class="opv">${insignias}<div class="cabv"><b>≈ ${o.min} min · ${esc(resumenOp(o))}</b><span class="precio">≈ ${plata(o.costo)}</span></div>`;
