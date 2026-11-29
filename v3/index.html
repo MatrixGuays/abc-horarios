@@ -376,7 +376,8 @@
   // ── "📊 Mi semana": pantallazo rápido de la semana (solo mirar; para cambiar, ✏️ Editar)
   const DIAS_L = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const hm = min => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
-  const coma = n => String(n).replace('.', ',');
+  // Con minutos exactos las horas pueden dar 6,666…: se redondean a 2 decimales (6 h 40 min → 6,67)
+  const coma = n => String(Math.round(n * 100) / 100).replace('.', ',');
   function nomEsc(v) { return v === 9 ? 'Sin escuela' : String((escuelas[v - 1] || {}).n || '').split(' · ')[0]; }
   function numEsc(v) { const n = nomEsc(v); return v === 9 ? '•' : ((n.match(/\d+/) || [n.slice(0, 4)])[0]); }
   function cortaEsc(v) { return nomEsc(v).replace(/^Secundaria\b/, 'Sec').replace(' N° ', ' '); }
