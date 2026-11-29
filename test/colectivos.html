@@ -457,11 +457,18 @@ function htmlOpcion(o) {
   return h;
 }
 
+// 📍 con el nombre completo de la escuela (nl, lo manda el bot desde el 29/11; si no, el nombre corto) y la dirección
+// abajo. Busca en Google por TEXTO, como el 🗺️ Mapa de las ofertas: las coordenadas (de OpenStreetMap) pueden caer
+// en otro punto de la calle. Links viejos sin nombre completo ni dirección: siguen usando las coordenadas.
 function lineaDireccionEsc() {
   if (!DEST) return "";
-  const url = "https://www.google.com/maps/search/?api=1&query=" + DEST[0].toFixed(6) + "," + DEST[1].toFixed(6);
-  const txt = (P && P.dir) ? esc(P.dir) : "Cómo llegar a la escuela";
-  return `<div class="paso"><span class="ic">📍</span><a data-url="${url}" class="dir">${txt}</a></div>`;
+  const nombre = (P && (P.nl || P.n)) || "la escuela";
+  const conTexto = P && (P.nl || P.dir);
+  const q = [nombre, P && P.dir, P && P.l, "Buenos Aires, Argentina"].filter(Boolean).join(", ");
+  const url = "https://www.google.com/maps/search/?api=1&query=" +
+    (conTexto ? encodeURIComponent(q) : DEST[0].toFixed(6) + "," + DEST[1].toFixed(6));
+  return `<div class="paso"><span class="ic">📍</span><span><a data-url="${url}" class="dir">${esc(nombre)}</a>` +
+    ((P && P.dir) ? `<br><span class="h">${esc(P.dir)}</span>` : "") + `</span></div>`;
 }
 
 function viajeDe(A, B) {
