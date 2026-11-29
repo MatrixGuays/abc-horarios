@@ -50,6 +50,7 @@
   .aviso { color: var(--hint); font-size: 13px; text-align: center; padding: 18px 10px; }
   .pie { color: var(--hint); font-size: 11.5px; text-align: center; margin: 10px 4px 0; }
   .cargando { text-align: center; color: var(--hint); padding: 40px 0; }
+  .dir { color: var(--btn); text-decoration: underline; text-underline-offset: 2px; word-break: break-word; }
 </style>
 </head>
 <body>
@@ -450,8 +451,17 @@ function htmlOpcion(o) {
        + (baja ? `<span class="pt b">${linkParada(L, baja, "Parada de bajada")}</span>` : "")
        + `</span></span></div>`;
   });
-  h += `<div class="paso"><span class="ic">🚶</span><span>${Math.round(o.pies[1])} m hasta la escuela</span></div></div>`;
+  h += `<div class="paso"><span class="ic">🚶</span><span>${Math.round(o.pies[1])} m hasta la escuela</span></div>`;
+  h += lineaDireccionEsc();
+  h += `</div>`;
   return h;
+}
+
+function lineaDireccionEsc() {
+  if (!DEST) return "";
+  const url = "https://www.google.com/maps/search/?api=1&query=" + DEST[0].toFixed(6) + "," + DEST[1].toFixed(6);
+  const txt = (P && P.dir) ? esc(P.dir) : "Cómo llegar a la escuela";
+  return `<div class="paso"><span class="ic">📍</span><a data-url="${url}" class="dir">${txt}</a></div>`;
 }
 
 function viajeDe(A, B) {
